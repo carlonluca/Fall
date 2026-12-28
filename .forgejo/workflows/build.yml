@@ -56,21 +56,23 @@ jobs:
           submodules: recursive
       - name: Build AppImage
         run: |
-          qt-cmake . \
+          mkdir build
+          cd build
+          /opt/qt/6.12.1/gcc_64/bin/qt-cmake .. \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=/usr
-
-          cmake --build .
+          cmake --build . -j$(nproc)
           make install DESTDIR=AppDir
-
           mkdir -p AppDir/usr/share/icons
-          touch AppDir/usr/share/icons/icon.png
-
-          . /venv/bin/activate
-          appimage-builder --recipe appimage/AppImageBuilder.yml
+          cp ../icons/icon_256.png AppDir/usr/share/icons/icon.png
+          patchelf --set-rpath '/opt/qt/6.12.1/gcc_64/lib' AppDir/usr/bin/Fall
+          python3 -m venv venv
+          . venv/bin/activate
+          pip3 install git+https://github.com/AppImageCrafters/appimage-builder.git
+          appimage-builder --recipe ../appimage/AppImageBuilder.yml
       - name: Upload AppImage
         uses: actions/upload-artifact@v3
         with:
           name: Fall-latest-x86_64
-          path: Fall-latest-x86_64.AppImage
+          path: build/Fall-latest-x86_64.AppImage
           if-no-files-found: error
