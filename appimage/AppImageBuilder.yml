@@ -56,7 +56,6 @@ AppDir:
     - libegl1:amd64
     - libglapi-mesa:amd64
     - libxkbcommon-dev:amd64
-
   files:
     include:
     - /lib/x86_64-linux-gnu/libLLVM-15.so.1
@@ -74,6 +73,7 @@ AppDir:
     - /opt/qt/6.10.0/gcc_64/lib/libQt6WaylandEglClientHwIntegration.so.6
     - /opt/qt/6.10.0/gcc_64/lib/libQt6QuickControls2FusionStyleImpl.so.6
     - /opt/qt/6.10.0/gcc_64/lib/libQt6QuickControls2Fusion.so.6
+    - /opt/qt/6.10.0/gcc_64/lib/libQt6QuickControls2Basic.so.6
     - /usr/share/icons/default/index.theme
     exclude:
     - usr/share/man
@@ -84,4 +84,4 @@ AppDir:
 AppImage:
   arch: x86_64
   update-information: guess
-  comp: xz
+  comp: gzip
