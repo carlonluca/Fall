@@ -10,7 +10,7 @@ jobs:
     name: Test Linux
     runs-on: ubuntu-26.04
     container:
-      image: carlonluca/qt-dev:6.10.0
+      image: carlonluca/qt-dev:6.12.1
       options: --entrypoint ""
     steps:
       - name: Checkout repository
@@ -28,7 +28,7 @@ jobs:
     name: Test Android
     runs-on: ubuntu-26.04
     container:
-      image: carlonluca/qt-dev:6.10.0
+      image: carlonluca/qt-dev:6.12.1
       options: --entrypoint ""
     steps:
       - name: Checkout repository
@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir build
           cd build
-          /opt/qt/6.10.0/android_armv7/bin/qt-cmake ..
+          /opt/qt/6.12.1/android_armv7/bin/qt-cmake ..
           make
           test -f ./android-build/build/outputs/apk/debug/android-build-debug.apk
 
@@ -47,7 +47,7 @@ jobs:
     name: Build AppImage
     runs-on: ubuntu-26.04
     container:
-      image: carlonluca/qt-dev:6.10.0
+      image: carlonluca/qt-dev:6.12.1
       options: --entrypoint ""
     steps:
       - name: Checkout repository
