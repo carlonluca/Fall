@@ -77,6 +77,30 @@ jobs:
           path: build/Fall-latest-x86_64.AppImage
           if-no-files-found: error
 
+  win:
+    name: Build Windows Executable
+    runs-on: ubuntu-26.04
+    container:
+      image: carlonluca/qt-dev:6.12.1-win
+      options: --entrypoint ""
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build Windows Executable
+        run: |
+          mkdir build
+          cd build
+          /opt/mxe/usr/i686-w64-mingw32.static/qt6/bin/qt-cmake .. -DCMAKE_BUILD_TYPE=Release
+          cmake --build . -j$(nproc)
+      - name: Upload Windows Executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fall-windows
+          path: build/Fall.exe
+          if-no-files-found: error
+
   release:
     name: Publish Release
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
