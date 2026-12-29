@@ -76,3 +76,25 @@ jobs:
           name: Fall-latest-x86_64
           path: build/Fall-latest-x86_64.AppImage
           if-no-files-found: error
+
+  release:
+    name: Publish Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: appimage
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download AppImage
+        uses: actions/download-artifact@v4
+        with:
+          name: Fall-latest-x86_64
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest (unstable)
+          files: Fall-latest-x86_64.AppImage
+          body: |
+            Automatically built AppImage from the latest master commit.
+            This release is replaced on every push to master.
