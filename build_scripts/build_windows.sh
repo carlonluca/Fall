@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if [[ $# -ne 2 ]]; then
+    echo "Usage: $0 <input-dir> <output-dir>" >&2
+    exit 1
+fi
+
+INPUT_DIR="$1"
+OUTPUT_DIR="$2"
+
+if [[ ! -d "$INPUT_DIR" ]]; then
+    echo "Error: Input directory '$INPUT_DIR' does not exist or is not a directory." >&2
+    exit 1
+fi
+
+if [[ ! -r "$INPUT_DIR" ]]; then
+    echo "Error: Input directory '$INPUT_DIR' is not readable." >&2
+    exit 1
+fi
+
+if [[ -e "$OUTPUT_DIR" && ! -d "$OUTPUT_DIR" ]]; then
+    echo "Error: Output path '$OUTPUT_DIR' exists but is not a directory." >&2
+    exit 1
+fi
+
+mkdir -p "$OUTPUT_DIR"
+
+if [[ ! -w "$OUTPUT_DIR" ]]; then
+    echo "Error: Output directory '$OUTPUT_DIR' is not writable." >&2
+    exit 1
+fi
+
+echo "Building from '$INPUT_DIR' into '$OUTPUT_DIR'..."
+
+podman build \
+    --output "type=local,dest=$OUTPUT_DIR" \
+    -f - "$INPUT_DIR" <<'EOF'
+FROM docker.io/carlonluca/qt-dev:6.12.1-win AS builder
+WORKDIR /src
+COPY . .
+
+RUN mkdir -p /out \
+ && cd /out \
+ && /opt/mxe/usr/i686-w64-mingw32.static/qt6/bin/qt-cmake /src/ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+ && cmake --build . -j$(nproc) \
+ && echo "Built at $(date)" > /out/build-info.txt
+
+FROM scratch
+COPY --from=builder ["/out/Fall.exe", "/"]
+COPY --from=builder /out/build-info.txt /
+EOF
+
+echo "Build complete. Artifacts saved to '$OUTPUT_DIR'."
