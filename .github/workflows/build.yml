@@ -104,21 +104,44 @@ jobs:
   release:
     name: Publish Release
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: appimage
+    needs: [appimage, win]
     runs-on: ubuntu-26.04
     permissions:
       contents: write
+
     steps:
       - name: Download AppImage
         uses: actions/download-artifact@v4
         with:
           name: Fall-latest-x86_64
+          path: artifacts/appimage
+
+      - name: Download Windows executable
+        uses: actions/download-artifact@v4
+        with:
+          name: Fall-windows
+          path: artifacts/windows
+
+      - name: Verify artifacts
+        run: |
+          ls -lah artifacts/appimage/
+          ls -lah artifacts/windows/
+          test -f artifacts/appimage/Fall-latest-x86_64.AppImage
+          test -f artifacts/windows/Fall.exe
+
       - name: Publish to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest (unstable)
-          files: Fall-latest-x86_64.AppImage
+          name: Latest
+          files: |
+            artifacts/appimage/Fall-latest-x86_64.AppImage
+            artifacts/windows/Fall.exe
           body: |
-            Automatically built AppImage from the latest master commit.
+            Automatically built binaries from the latest master commit.
             This release is replaced on every push to master.
+          draft: false
+          prerelease: false
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
